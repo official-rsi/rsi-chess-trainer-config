@@ -1,0 +1,102 @@
+# Round 2 of 23: j2f. Last stage of j2 with a frozen first layer.
+# 2026-12-27 19:02 UTC
+#
+# The last stage of the public recipe: the first layer stays as it is, only the small layers learn.
+#
+# Result: +4.0 ± 1.0 Elo over the four networks of version 12 (58,914 games).
+
+name: j2f
+date: "2026-12-27 19:02"
+
+trainer:
+  owner: official-rsi
+  repository: rsi-chess-trainer
+  branch: it1-commits
+
+# One stream of batches for all eight trainings
+stream:
+  binpacks: data/c4.tsv
+  loader-threads: 100
+  batch-size: 65536
+  batches: 24576
+
+# The options of the public stage: frozen first layer
+common_run_options: &common_run_options
+  features: Full_Threats+PP_3Wide+K32H3^
+  l1: 1024
+  l2: 32
+  ls-keys: "piececount:queen:pawnhalf:manyoffi"
+  ls-factors: "piececount+queen:pawnhalf:manyoffi"
+  ls-remap-data: official-stockfish/master-binpacks/fishpack32.binpack
+  ls-remap-min: 50
+  ft-hier-factors: false
+  optimizer-name: adamw
+  batch-size: 65536
+  factorized-weight-decay: 0.0
+  random-fen-skipping: 3
+  early-fen-skipping: 18
+  soft-early-fen_skipping: 32
+  pc-y0: -0.2
+  pc-y1: 0.45
+  pc-y2: 1.0
+  pc-y3: 0.95
+  pc-y4: 0.75
+  ply-x1: 0.0
+  ply-y1: 0.025
+  ply-x2: 22.0
+  ply-y2: 0.05
+  ply-x3: 25.5
+  ply-y3: 0.2
+  ply-x4: 29.5
+  ply-y4: 0.8
+  pow-exp: 2.4340402395048404
+  qp-asymmetry: 0.5
+  in-scaling: 295.6539508488627
+  out-scaling: 379.98724077106635
+  in-offset: 285.2706341467852
+  out-offset: 289.1258344152218
+  one-cycle-warmup-pct: 0.05
+  one-cycle-final-div: "1e3"
+  lr-schedule: onecycle
+  wsd-decay-pct: 0.45
+  dense-weight-decay: 0.0
+  lambda-cycle-jitter: true
+  jitter-lambda-sample: 0.0035
+  jitter-lambda-batch: 0.007
+  jitter-decay-lambda-batch: 0.999
+  start-lambda: 1.0
+  end-lambda: 1.0
+  lambda-cycle-warmup-pct: 0.25
+  lambda-cycle-delta: -0.3
+  ft-bucket-lr-mult: 0.25
+  threat-lr-mult: 0.5
+  hier-virtual-lr-mult: 0.15
+  ft-weight-decay: 0.02
+  virtual-ft-weight-decay: 0.0
+  tree-sample-accept: 0.12
+  tree-pc-filter: true
+  decided-score: 1000
+  decided-accept: 0.3
+  seed: 42
+  compile-backend: inductor
+  lr: "3e-5"
+  ft-lr-mult: 0.0
+  leela96-loss-weight: 3.0
+  bt6-game-loss-weight: 0.3
+  target-mode: dual_pf
+  bt4-out-offset: 289.1258344152218
+  bt4-out-scaling: 379.98724077106635
+  ltc-out-offset: 0.0
+  ltc-out-scaling: 205.0
+
+training:
+  resume: j2                 # the round before
+  batches-per-step: 1
+  options:
+    <<: *common_run_options
+    one-cycle-steps: 24576
+    lambda-schedule-steps: 24576
+  networks-with-rooks: [2, 3]      # 384 layer stacks: ls-keys and ls-factors end in :rooks there
+  team:
+    networks: [0, 1, 2, 3, 4, 5, 6, 7]
+    common-loss: 0.45           # the rest is the loss of the network alone
