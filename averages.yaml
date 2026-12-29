@@ -15,3 +15,5 @@ g5:
   mean-of: [g4, n17]
 k5:
   mean-of: [h4, n18]
+g7:
+  mean-of: [n24, n25]
