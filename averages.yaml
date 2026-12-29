@@ -1,0 +1,5 @@
+# The averages between the rounds: weight by weight, every member counts the same.
+# Written by runs/average.py of rsi-chess-trainer, network by network (place 0 with place 0 and so on).
+
+sf1:
+  mean-of: [n5, n8]
