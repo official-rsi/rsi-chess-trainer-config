@@ -1,0 +1,119 @@
+# Round 14 of 23: n17. A third of the learning rate.
+# 2026-12-29 17:02 UTC
+#
+# On positions that no round had seen, the rounds at 4.2e-5 were worse than the averages they began
+# from. The test80 games count three times as much, because their loss had risen from round to
+# round.
+#
+# Result: The average with its start, g5: +3.7 ± 3.0 Elo over n4.
+
+name: n17
+date: "2026-12-29 17:02"
+
+trainer:
+  owner: official-rsi
+  repository: rsi-chess-trainer
+  branch: it1-commits
+
+# One stream of batches for all eight trainings
+stream:
+  binpacks: data/f1.tsv
+  loader-threads: 120
+  files-open: 64
+  batch-size: 65536
+  batches: 131072
+
+# The options of the public stage: C4 fine-tuning
+common_run_options: &common_run_options
+  features: Full_Threats+PP_3Wide+K32H3^
+  l1: 1024
+  l2: 32
+  ls-keys: "piececount:queen:pawnhalf:manyoffi"
+  ls-factors: "piececount+queen:pawnhalf:manyoffi"
+  ls-remap-data: official-stockfish/master-binpacks/fishpack32.binpack
+  ls-remap-min: 50
+  ft-hier-factors: false
+  optimizer-name: adamw
+  batch-size: 65536
+  factorized-weight-decay: 0.0
+  random-fen-skipping: 3
+  early-fen-skipping: 18
+  soft-early-fen_skipping: 32
+  pc-y0: -0.2
+  pc-y1: 0.45
+  pc-y2: 1.0
+  pc-y3: 0.95
+  pc-y4: 0.75
+  ply-x1: 0.0
+  ply-y1: 0.025
+  ply-x2: 22.0
+  ply-y2: 0.05
+  ply-x3: 25.5
+  ply-y3: 0.2
+  ply-x4: 29.5
+  ply-y4: 0.8
+  pow-exp: 2.4340402395048404
+  in-scaling: 295.6539508488627
+  out-scaling: 379.98724077106635
+  in-offset: 285.2706341467852
+  out-offset: 289.1258344152218
+  one-cycle-warmup-pct: 0.05
+  one-cycle-final-div: "1e3"
+  lr-schedule: onecycle
+  wsd-decay-pct: 0.45
+  dense-weight-decay: 0.0
+  lambda-cycle-jitter: true
+  jitter-lambda-sample: 0.0035
+  jitter-lambda-batch: 0.007
+  jitter-decay-lambda-batch: 0.999
+  lambda-cycle-warmup-pct: 0.25
+  ft-bucket-lr-mult: 0.25
+  threat-lr-mult: 0.5
+  hier-virtual-lr-mult: 0.15
+  ft-weight-decay: 0.02
+  virtual-ft-weight-decay: 0.0
+  tree-sample-accept: 1.0
+  tree-pc-filter: true
+  decided-score: 1000
+  decided-accept: 0.3
+  seed: 42
+  compile-backend: inductor
+  anchor-scope: partial
+  target-mode: dual_pf
+  bt4-out-offset: 289.1258344152218
+  bt4-out-scaling: 379.98724077106635
+  ltc-out-offset: 0.0
+
+training:
+  resume: g4                 # average of n5, n8, n10, n11, n12, n13, n14, see averages.yaml
+  batches-per-step: 2
+  options:
+    <<: *common_run_options
+    one-cycle-steps: 65536
+    lambda-schedule-steps: 65536
+    lr: "1.4e-5"
+    anchor-wd: 0
+    nnz-sparse-penalty: "2.5e-4"
+    qp-asymmetry: 0.5
+    leela96-loss-weight: 3.0
+    bt6-game-loss-weight: 0.3
+    ltc-out-scaling: 205.0
+    start-lambda: 0.8
+    end-lambda: 0.8
+    lambda-cycle-delta: 0.0
+  active-block-threshold: 0.03125    # the penalty presses only below this activation
+  pick:
+    share: 0.35                # of the positions of a step, drawn by the slope of the loss
+    same-for-all: true
+    weights:                   # of the kinds of data, see README.md
+      tree: 0.5
+      tree6: 3
+      game6: 3
+      mv7: 3
+      ltc6: 3
+      t80a: 3
+      t80b: 3
+  networks-with-rooks: [2, 3]      # 384 layer stacks: ls-keys and ls-factors end in :rooks there
+  team:
+    networks: [0, 1, 2, 3, 4, 5, 6, 7]
+    common-loss: 0.7           # the rest is the loss of the network alone
