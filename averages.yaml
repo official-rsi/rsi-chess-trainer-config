@@ -3,3 +3,7 @@
 
 sf1:
   mean-of: [n5, n8]
+h3:
+  mean-of: [n10, n11, sf1]
+g3:
+  mean-of: [n5, n8, n10, n11, n12]
