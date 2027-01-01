@@ -8,6 +8,20 @@ These are the configs behind the networks of [version 13](https://github.com/off
 
 The history has one commit for each round. It was written on 1 January from the original plans, and every commit carries the time of its plan. To see what a round changed: `diff rounds/21-n34.yaml rounds/22-n35.yaml`.
 
+## Pick one of these three
+
+Each is one change of today's public recipe, [`threats.yaml`](https://github.com/official-rsi/rsi-chess-trainer-config/blob/nettest-main/threats.yaml) of [stockfish-nettest](https://github.com/official-rsi/stockfish-nettest), for a single network, in a pull request of its own. One line there is enough: "Take it", "Reject it" or "None of the three".
+
+| Change | What it does | What speaks for it | Size | To know before |
+| --- | --- | --- | --- | --- |
+| [Fixed label share of 0.8](https://github.com/official-rsi/rsi-chess-trainer-config/pull/1) | The target is 0.8 × label + 0.2 × result all the time, instead of a cycle between 1.0 and 0.7. | +5.7 ± 3.1 | 6 lines | sscg13 [is training it already](https://github.com/official-rsi/stockfish-nettest/tree/lambda-08). |
+| [MontyValue7 with BT6 labels](https://github.com/official-rsi/rsi-chess-trainer-config/pull/2) | 9.1 billion more positions in the C4 stage, about a third of its data. | +4.5 ± 3.3 | 523 lines, all file names | 286 GB more to download. In our trial these positions counted three times in the loss. |
+| [Larger over-estimation term](https://github.com/official-rsi/rsi-chess-trainer-config/pull/3) | `qp-asymmetry` 0.5 instead of 0.23 in the C4 stage, as in the stage after it. | +3.3 ± 3.1 | 1 line | 0.8 was not better than 0.5. |
+
+The figures are normalised Elo with 95 % error bars, from our own fine-tuning: single networks with the change against single networks without it, 25,000 nodes a move. None of the three has been through a full run of the public recipe.
+
+**Next in line:** weight 0.9 instead of 0.3 for the games with BT6 labels (`bt6-game-loss-weight`), +4.0 ± 2.5, measured with all layers learning. Today's recipe uses 0.3 only in its last stage, in which the first layer is fixed.
+
 ## The rounds
 
 Eight networks learn together, each on one RTX 5090. Since `n3` a round has 131,072 batches of 65,536 positions and takes about half an hour.
