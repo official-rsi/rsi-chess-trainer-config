@@ -19,3 +19,14 @@ g7:
   mean-of: [n24, n25]
 g8:
   mean-of: [n27, n33, n34]
+g9:      # the networks of version 13
+  mean-of: [g5, n35, n36]
+  networks:
+    - nn-35415c76e052.nnue
+    - nn-a729ba2eeb2a.nnue
+    - nn-467bfbeb465e.nnue
+    - nn-39cd24fd67e4.nnue
+    - nn-664bedfa8ec3.nnue
+    - nn-0d91de4de92f.nnue
+    - nn-b555ce35fff0.nnue
+    - nn-87720b297dda.nnue
