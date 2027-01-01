@@ -446,6 +446,7 @@ training:
           anchor-wd: 2.0
           anchor-scope: partial
           nnz-sparse-penalty: 0.002
+          qp-asymmetry: 0.5
           target-mode: dual_pf
           out-offset: 289.1258344152218
           out-scaling: 379.98724077106635
